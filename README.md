@@ -11,8 +11,8 @@ replacement, cover selection, multi-video merging, editing of clips up to
 resolution/quality** (downscale HD/2K/4K/8K sources to 1440p/1080p/720p/480p
 with high/balanced/small-size compression to dramatically reduce file size), a
 persistent **Recent Projects** list, and optional AI
-features (object detection and speech transcription) powered by Google Cloud
-Video Intelligence.
+features. Object detection uses on-device ML Kit, and the app also includes
+on-device audio analysis and an extensible caption transcription interface.
 
 ## Project theme: AI-automated video editing
 
@@ -22,7 +22,7 @@ Application Using AI"*. Feature ↔ proposal mapping:
 | Proposal theme | Implementation |
 | --- | --- |
 | Cross-platform Flutter app (Android + iOS) | Single codebase, both platforms configured |
-| Speech identification | Google Cloud Video Intelligence speech transcription |
+| Speech identification | On-device audio extraction with a replaceable speech-recognizer interface |
 | Caption production | Word-level timings → auto-generated SRT, burned into the video |
 | Noise reduction | On-device FFmpeg FFT denoiser + high-pass filter (offline) |
 | Video stabilization | On-device two-pass vid.stab pipeline (offline) |
@@ -89,27 +89,24 @@ cd ios && pod install && cd ..
 flutter run
 ```
 
-## Login credentials
+## Demo entry
 
-```
-Email    : test@gmail.com
-Password : 123456
-```
+The app uses an explicit offline/demo entry screen. No account or password is
+required to open it, and no credentials are stored or validated by the app.
 
-## AI features (optional)
+## AI features
 
-The Google Cloud service-account credentials are **no longer hardcoded** in the
-source. To enable the AI object-detection and transcription features, pass the
-service-account JSON at build/run time with a `--dart-define`:
+- **Object detection** runs on-device with ML Kit and does not require an account
+  or cloud credentials.
+- **Noise reduction, stabilization, auto highlights, and auto frame** run through
+  local FFmpeg processing.
+- **Caption editing** supports typed and pasted text plus SRT import/export.
+- Speech recognition is exposed through an interface, but a bundled recognizer
+  model is not included. A service implementation must be added before
+  "auto-generate" transcription can run fully on-device.
 
-```bash
-flutter run --dart-define=GCP_SERVICE_ACCOUNT_JSON="$(cat service_account.json)"
-```
-
-If the credentials are not provided, the rest of the app works normally and the
-AI screens show a clear "not configured" message instead of failing silently.
-
-> Never commit credentials or private keys to the repository.
+Optional cloud transcription code is not required for the core app. Never commit
+service-account credentials or private keys to the repository.
 
 ## Exported files
 
